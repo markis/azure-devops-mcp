@@ -297,11 +297,11 @@ func TestToWorkItem_BasicFields(t *testing.T) {
 func TestToWorkItem_AllFields(t *testing.T) {
 	id := 456
 	fields := map[string]any{
-		"System.Title":                               "Full Item",
-		"System.State":                               "Active",
-		"System.WorkItemType":                        "User Story",
-		"System.Description":                         "<p>HTML Description</p>",
-		"Microsoft.VSTS.Common.AcceptanceCriteria":   "<p>HTML AC</p>",
+		"System.Title":        "Full Item",
+		"System.State":        "Active",
+		"System.WorkItemType": "User Story",
+		"System.Description":  "<p>HTML Description</p>",
+		"Microsoft.VSTS.Common.AcceptanceCriteria": "<p>HTML AC</p>",
 		"System.Tags":                                "tag1;tag2",
 		"System.AreaPath":                            "Area\\Path",
 		"System.IterationPath":                       "Iteration\\Path",

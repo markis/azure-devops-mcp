@@ -12,6 +12,9 @@ import (
 	"github.com/markis/azure-devops-mcp/internal/tools"
 )
 
+// errMsgInvalidID is returned when a work item ID is not a positive integer.
+const errMsgInvalidID = "id must be a positive integer"
+
 // Config holds the configuration required to run the MCP server.
 type Config struct {
 	OrgURL  string
@@ -73,7 +76,7 @@ func registerGetWorkItem(srv *mcp.Server, h *tools.Handlers) {
 			return &mcp.CallToolResult{
 				IsError: true,
 				Content: []mcp.Content{&mcp.TextContent{
-					Text: "id must be a positive integer",
+					Text: errMsgInvalidID,
 				}},
 			}, nil, nil
 		}
@@ -271,7 +274,7 @@ func registerUpdateWorkItem(srv *mcp.Server, h *tools.Handlers) {
 			return &mcp.CallToolResult{
 				IsError: true,
 				Content: []mcp.Content{&mcp.TextContent{
-					Text: "id must be a positive integer",
+					Text: errMsgInvalidID,
 				}},
 			}, nil, nil
 		}
@@ -331,7 +334,7 @@ func registerAddComment(srv *mcp.Server, h *tools.Handlers) {
 			return &mcp.CallToolResult{
 				IsError: true,
 				Content: []mcp.Content{&mcp.TextContent{
-					Text: "id must be a positive integer",
+					Text: errMsgInvalidID,
 				}},
 			}, nil, nil
 		}

@@ -16,6 +16,8 @@ linters:
   disable:
     - depguard # requires an explicit allow-list to be useful; not configured for this project
     - exhaustruct # impractical for SDK struct literals (optional fields would all need setting)
+    - exhaustruct_v5 # successor of exhaustruct; same rationale
+    - gomodguard # deprecated; replaced by gomodguard_v2
     - funlen # table-driven tests naturally exceed limits
     - gochecknoglobals # htmlToMD converter is intentionally package-level
     - nlreturn # stylistic preference we don't share
@@ -33,3 +35,8 @@ linters:
       allow-first-in-block: true
       allow-whole-block: false
       branch-max-lines: 2
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters:
+          - goconst
