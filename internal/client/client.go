@@ -7,19 +7,11 @@ import (
 	"errors"
 	"fmt"
 
-	md "github.com/JohannesKaufmann/html-to-markdown"
+	htmltomarkdown "github.com/JohannesKaufmann/html-to-markdown/v2"
 	"github.com/microsoft/azure-devops-go-api/azuredevops/v7"
 	"github.com/microsoft/azure-devops-go-api/azuredevops/v7/webapi"
 	"github.com/microsoft/azure-devops-go-api/azuredevops/v7/workitemtracking"
 )
-
-var mdOpts = &md.Options{
-	CodeBlockStyle: "fenced",
-}
-
-// htmlToMD converts HTML strings returned by the ADO API to Markdown.
-// Created once at package init; safe for concurrent use.
-var htmlToMD = md.NewConverter("", true, mdOpts)
 
 // ErrNoFieldsToUpdate is returned when UpdateWorkItem is called with no fields set.
 var ErrNoFieldsToUpdate = errors.New(
@@ -478,7 +470,7 @@ func convertToMarkdown(raw string) string {
 		return ""
 	}
 
-	converted, err := htmlToMD.ConvertString(raw)
+	converted, err := htmltomarkdown.ConvertString(raw)
 	if err != nil {
 		return raw
 	}
