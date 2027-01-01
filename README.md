@@ -294,33 +294,52 @@ Add to your OpenCode MCP configuration:
 
 ## Development
 
-### Prerequisites
+Tool versions (Go, golangci-lint, hk) are pinned in one place, `.config/mise.toml`, and the
+checks are defined in `.config/hk.pkl`. The pre-commit hook, `hk check` on your machine and CI
+(`.github/workflows/check.yml`, via the shared
+[markis/.github hk-check workflow](https://github.com/markis/.github)) all run the same steps
+at the same versions.
 
-- [mise](https://mise.jdx.dev): `mise install` fetches the pinned Go, golangci-lint and
-  hk versions from `.config/mise.toml`.
-
-The checks (golangci-lint, `go test -race` with coverage) are defined in `.config/hk.pkl`.
-CI runs exactly `hk check --all` through the shared markis/.github hk-check workflow, so run
-that before pushing; `hk install` adds a pre-commit hook that runs the linters.
-
-### Commands
+### Setup
 
 ```bash
-# Run tests
-go test ./...
+# Install the pinned Go, golangci-lint and hk (run `mise activate` in your shell,
+# or prefix commands with `mise exec --`)
+mise install
 
-# Run tests with coverage
-go test ./... -cover
+# Optional: pre-commit hook that runs golangci-lint on staged files
+hk install
+```
 
-# Run everything CI runs (lint + race tests)
+### Checks
+
+```bash
+# Everything CI runs: golangci-lint, then go test -race with coverage (coverage.out)
 hk check --all
 
-# Run linter only
-golangci-lint run
+# Apply golangci-lint fixes and formatting (gofumpt, goimports)
+hk fix --all
+
+# Coverage summary from the last run
+go tool cover -func=coverage.out
+```
+
+Lint settings, including the formatters, are in `.golangci.yml`. To bump a tool, change its
+version in `.config/mise.toml` (Renovate opens those PRs); keep `go` in step with the `go`
+directive in `go.mod`.
+
+### Other commands
+
+```bash
+# Quick test run without the race detector
+go test ./...
 
 # Build
 go build -o azure-devops-mcp ./cmd/azure-devops-mcp
 ```
+
+The Makefile targets (`make test`, `make lint`, `make build`, ...) still work inside the mise
+environment; `hk check --all` is the one that matches CI.
 
 ### Project Structure
 
