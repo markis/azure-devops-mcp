@@ -1,6 +1,6 @@
 # Azure DevOps MCP Server
 
-[![CI](https://github.com/markis/azure-devops-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/markis/azure-devops-mcp/actions/workflows/ci.yml)
+[![check](https://github.com/markis/azure-devops-mcp/actions/workflows/check.yml/badge.svg)](https://github.com/markis/azure-devops-mcp/actions/workflows/check.yml)
 [![Coverage](https://img.shields.io/badge/coverage-77.2%25-brightgreen.svg)](https://github.com/markis/azure-devops-mcp)
 [![Go Version](https://img.shields.io/badge/go-1.26-blue.svg)](https://go.dev/dl/)
 
@@ -296,8 +296,12 @@ Add to your OpenCode MCP configuration:
 
 ### Prerequisites
 
-- Go 1.26+
-- golangci-lint (for linting)
+- [mise](https://mise.jdx.dev): `mise install` fetches the pinned Go, golangci-lint and
+  hk versions from `.config/mise.toml`.
+
+The checks (golangci-lint, `go test -race` with coverage) are defined in `.config/hk.pkl`.
+CI runs exactly `hk check --all` through the shared markis/.github hk-check workflow, so run
+that before pushing; `hk install` adds a pre-commit hook that runs the linters.
 
 ### Commands
 
@@ -308,7 +312,10 @@ go test ./...
 # Run tests with coverage
 go test ./... -cover
 
-# Run linter
+# Run everything CI runs (lint + race tests)
+hk check --all
+
+# Run linter only
 golangci-lint run
 
 # Build
