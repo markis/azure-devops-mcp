@@ -3,6 +3,13 @@ name: Build and Release
 on:
   push:
     branches: [main]
+    # Docs-only pushes don't build or cut a release. A push that also touches
+    # code still releases, because paths-ignore only skips when every changed
+    # file matches.
+    paths-ignore:
+      - "**/*.md"
+      - "LICENSE"
+      - "docs/**"
   release:
     types: [created]
 
