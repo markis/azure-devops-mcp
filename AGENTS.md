@@ -50,7 +50,16 @@ go tool cover -html=coverage.out
 ```
 
 ### Linting and Formatting
+
+Tool versions (Go, golangci-lint, hk) are pinned in `.config/mise.toml`; checks are defined in
+`.config/hk.pkl`. CI (`.github/workflows/check.yml`, via the shared markis/.github hk-check
+workflow) runs exactly `hk check --all` (golangci-lint + `go test -race` with coverage), so
+that is the one command to run before pushing.
+
 ```bash
+# Everything CI runs
+hk check --all
+
 # Run all linters (uses .golangci.yml)
 golangci-lint run
 
