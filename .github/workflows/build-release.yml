@@ -3,6 +3,13 @@ name: Build and Release
 on:
   push:
     branches: [main]
+    # Docs-only pushes don't build or cut a release. A push that also touches
+    # code still releases, because paths-ignore only skips when every changed
+    # file matches.
+    paths-ignore:
+      - "**/*.md"
+      - "LICENSE"
+      - "docs/**"
   release:
     types: [created]
 
@@ -39,12 +46,10 @@ jobs:
             output: azure-devops-mcp-windows-arm64.exe
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - name: Set up Go
-        uses: actions/setup-go@v5
-        with:
-          go-version: '1.26'
+      - name: Install tools from .config/mise.toml
+        uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
 
       - name: Build binary
         env:
@@ -52,10 +57,10 @@ jobs:
           GOARCH: ${{ matrix.goarch }}
           CGO_ENABLED: 0
         run: |
-          go build -ldflags="-s -w" -o dist/${{ matrix.output }} ./cmd/azure-devops-mcp
+          mise exec -- go build -ldflags="-s -w" -o dist/${{ matrix.output }} ./cmd/azure-devops-mcp
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.output }}
           path: dist/${{ matrix.output }}
@@ -67,19 +72,19 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Download all artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: dist/
 
       - name: Bump version and push tag
         id: tag_version
-        uses: mathieudutour/github-tag-action@v6.2
+        uses: mathieudutour/github-tag-action@v7.0.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           default_bump: patch

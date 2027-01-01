@@ -1,6 +1,6 @@
 # Azure DevOps MCP Server
 
-[![CI](https://github.com/markis/azure-devops-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/markis/azure-devops-mcp/actions/workflows/ci.yml)
+[![check](https://github.com/markis/azure-devops-mcp/actions/workflows/check.yml/badge.svg)](https://github.com/markis/azure-devops-mcp/actions/workflows/check.yml)
 [![Coverage](https://img.shields.io/badge/coverage-77.2%25-brightgreen.svg)](https://github.com/markis/azure-devops-mcp)
 [![Go Version](https://img.shields.io/badge/go-1.26-blue.svg)](https://go.dev/dl/)
 
@@ -294,26 +294,52 @@ Add to your OpenCode MCP configuration:
 
 ## Development
 
-### Prerequisites
+Tool versions (Go, golangci-lint, hk) are pinned in one place, `.config/mise.toml`, and the
+checks are defined in `.config/hk.pkl`. The pre-commit hook, `hk check` on your machine and CI
+(`.github/workflows/check.yml`, via the shared
+[markis/.github hk-check workflow](https://github.com/markis/.github)) all run the same steps
+at the same versions.
 
-- Go 1.26+
-- golangci-lint (for linting)
-
-### Commands
+### Setup
 
 ```bash
-# Run tests
+# Install the pinned Go, golangci-lint and hk (run `mise activate` in your shell,
+# or prefix commands with `mise exec --`)
+mise install
+
+# Optional: pre-commit hook that runs golangci-lint on staged files
+hk install
+```
+
+### Checks
+
+```bash
+# Everything CI runs: golangci-lint, then go test -race with coverage (coverage.out)
+hk check --all
+
+# Apply golangci-lint fixes and formatting (gofumpt, goimports)
+hk fix --all
+
+# Coverage summary from the last run
+go tool cover -func=coverage.out
+```
+
+Lint settings, including the formatters, are in `.golangci.yml`. To bump a tool, change its
+version in `.config/mise.toml` (Renovate opens those PRs); keep `go` in step with the `go`
+directive in `go.mod`.
+
+### Other commands
+
+```bash
+# Quick test run without the race detector
 go test ./...
-
-# Run tests with coverage
-go test ./... -cover
-
-# Run linter
-golangci-lint run
 
 # Build
 go build -o azure-devops-mcp ./cmd/azure-devops-mcp
 ```
+
+The Makefile targets (`make test`, `make lint`, `make build`, ...) still work inside the mise
+environment; `hk check --all` is the one that matches CI.
 
 ### Project Structure
 
